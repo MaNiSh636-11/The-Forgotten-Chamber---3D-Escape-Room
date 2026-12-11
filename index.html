@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The Forgotten Chamber - A first-person 3D atmospheric escape-room puzzle game. Explore, investigate clues, solve ancient mechanisms, and escape.">
+    <title>The Forgotten Chamber - 3D Escape Room</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 3D WebGL Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- HUD Overlay -->
+    <div id="hud-overlay">
+        <!-- Top Status Bar -->
+        <div id="top-bar">
+            <div class="game-watermark">THE FORGOTTEN CHAMBER</div>
+            <div class="top-bar-controls">
+                <div id="hud-timer-badge" title="Escape Timer">
+                    <span>⏱️</span>
+                    <span id="hud-timer">00:00</span>
+                </div>
+                <button id="btn-mute" class="icon-btn" title="Toggle Sound">🔊</button>
+            </div>
+        </div>
+
+        <!-- Center Screen Reticle & Dynamic Interaction Prompt -->
+        <div id="reticle-container">
+            <div id="reticle"></div>
+            <div id="interaction-prompt">
+                <span class="prompt-key">E / Left Click</span>
+                <span id="prompt-text">Interact</span>
+            </div>
+        </div>
+
+        <!-- Notification Toast Banner -->
+        <div id="notification-toast">Chamber awakened.</div>
+
+        <!-- Bottom Inventory Dock -->
+        <div id="inventory-dock">
+            <div class="inventory-label">INVENTORY</div>
+            <div id="inventory-bar" class="empty">
+                <!-- Populated dynamically with items -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Parchment Clue Note Inspection Modal (Puzzle 2) -->
+    <div id="note-modal" class="modal-overlay">
+        <div class="note-card">
+            <div class="note-title">ANCIENT ALIGNMENT</div>
+            <p>An ancient diagram scribed upon yellowed parchment:</p>
+            
+            <div class="note-diagram">
+                <div class="symbol-item">
+                    <div class="symbol-badge">☀️</div>
+                    <div class="symbol-name">SUN</div>
+                </div>
+                <div class="symbol-arrow">➔</div>
+                <div class="symbol-item">
+                    <div class="symbol-badge">🌙</div>
+                    <div class="symbol-name">MOON</div>
+                </div>
+                <div class="symbol-arrow">➔</div>
+                <div class="symbol-item">
+                    <div class="symbol-badge">⭐</div>
+                    <div class="symbol-name">STAR</div>
+                </div>
+            </div>
+
+            <p class="note-inscription">"The celestial order unlocks the hidden stone."</p>
+            <button id="btn-close-note" class="modal-close-btn">Put Down Note (ESC)</button>
+        </div>
+    </div>
+
+    <!-- Keypad Modal (Puzzle 4) -->
+    <div id="keypad-modal" class="modal-overlay">
+        <div class="keypad-panel">
+            <div class="keypad-header">
+                <div class="keypad-title">SECURITY KEYPAD</div>
+                <button id="btn-close-keypad" class="icon-btn" style="width:30px;height:30px;">✕</button>
+            </div>
+
+            <div class="keypad-screen">
+                <div id="keypad-display-text">---</div>
+            </div>
+
+            <div id="keypad-buttons" class="keypad-grid">
+                <button class="keypad-btn" data-val="1">1</button>
+                <button class="keypad-btn" data-val="2">2</button>
+                <button class="keypad-btn" data-val="3">3</button>
+                <button class="keypad-btn" data-val="4">4</button>
+                <button class="keypad-btn" data-val="5">5</button>
+                <button class="keypad-btn" data-val="6">6</button>
+                <button class="keypad-btn" data-val="7">7</button>
+                <button class="keypad-btn" data-val="8">8</button>
+                <button class="keypad-btn" data-val="9">9</button>
+                <button class="keypad-btn action-btn clear-btn" data-val="CLEAR">CLR</button>
+                <button class="keypad-btn" data-val="0">0</button>
+                <button class="keypad-btn action-btn enter-btn" data-val="ENTER">ENT</button>
+            </div>
+
+            <div class="keypad-hint">Observe the paintings on the chamber walls.</div>
+        </div>
+    </div>
+
+    <!-- Start / Prologue Screen -->
+    <div id="start-screen">
+        <div class="hero-box">
+            <h1 class="hero-title">THE FORGOTTEN CHAMBER</h1>
+            <div class="hero-subtitle">A First-Person Atmospheric Escape Experience</div>
+            <p class="hero-description">
+                You awaken alone in an ancient abandoned stone chamber sealed by forgotten mechanisms.
+                Investigate your surroundings, uncover clues, manipulate ancient devices, and unlock the exit door.
+            </p>
+
+            <div class="controls-card">
+                <div class="control-item">
+                    <span>Move</span>
+                    <span class="control-key">W A S D / Arrows</span>
+                </div>
+                <div class="control-item">
+                    <span>Look Around</span>
+                    <span class="control-key">Mouse</span>
+                </div>
+                <div class="control-item">
+                    <span>Interact / Pick Up</span>
+                    <span class="control-key">E or Left Click</span>
+                </div>
+                <div class="control-item">
+                    <span>Release Mouse</span>
+                    <span class="control-key">ESC</span>
+                </div>
+            </div>
+
+            <button id="btn-start-game" class="primary-btn">ENTER THE CHAMBER</button>
+        </div>
+    </div>
+
+    <!-- Victory Screen (Puzzle 5 Completion) -->
+    <div id="victory-screen">
+        <div class="victory-box">
+            <div class="victory-badge">🚪✨</div>
+            <h1 class="victory-heading">THE CHAMBER IS OPEN</h1>
+            <div class="victory-subheading">Escape Complete!</div>
+
+            <div class="time-card">
+                <div class="time-label">COMPLETION TIME</div>
+                <div id="escape-time-display">00:00</div>
+            </div>
+
+            <p style="color: #a0aec0; font-size: 14px; max-width: 380px;">
+                You solved the ancient mechanisms and stepped into the dawn.
+            </p>
+
+            <button id="btn-restart" class="primary-btn" style="margin-top: 10px;">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <!-- Main Game Script -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
